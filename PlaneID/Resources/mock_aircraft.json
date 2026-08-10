@@ -1,0 +1,34 @@
+{
+  "aircraft": [
+    {
+      "icao24": "a12b34",
+      "callsign": "UAL123",
+      "latOffset": 0.02,
+      "lonOffset": 0.02,
+      "altitudeMeters": 3000,
+      "velocityMps": 220,
+      "headingDegrees": 45,
+      "verticalRateMps": 0
+    },
+    {
+      "icao24": "c0ffee",
+      "callsign": "DAL456",
+      "latOffset": -0.015,
+      "lonOffset": 0.03,
+      "altitudeMeters": 2500,
+      "velocityMps": 180,
+      "headingDegrees": 90,
+      "verticalRateMps": 2
+    },
+    {
+      "icao24": "abc123",
+      "callsign": "SWA789",
+      "latOffset": 0.01,
+      "lonOffset": -0.025,
+      "altitudeMeters": 2800,
+      "velocityMps": 200,
+      "headingDegrees": 270,
+      "verticalRateMps": -1
+    }
+  ]
+}
