@@ -2,8 +2,6 @@
 *.xcodeproj/*
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
-!*.xcodeproj/project.xcworkspace/
-!*.xcworkspace/contents.xcworkspacedata
 *.xcuserstate
 *.xcuserdatad
 xcuserdata/
@@ -18,6 +16,9 @@ build/
 !default.mode2v3
 *.perspectivev3
 !default.perspectivev3
+
+# Cursor
+.cursor/
 
 # Swift Package Manager
 .build/
