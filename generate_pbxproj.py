@@ -4,7 +4,7 @@
 import os
 import hashlib
 
-ROOT = "/agent"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.join(ROOT, "PlaneID.xcodeproj")
 PBXPROJ = os.path.join(PROJECT_DIR, "project.pbxproj")
 
