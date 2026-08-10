@@ -40,10 +40,10 @@ final class OpenSkyClient: FlightDataProviding, Sendable {
         }
 
         let decoded = try JSONDecoder().decode(OpenSkyStateResponse.self, from: data)
-        return parseStates(decoded.states ?? [])
+        return Self.parseStates(decoded.states ?? [])
     }
 
-  static func parseStates(_ states: [[OpenSkyValue]]) -> [Aircraft] {
+    static func parseStates(_ states: [[OpenSkyValue]]) -> [Aircraft] {
         var aircraft: [Aircraft] = []
         let now = Date()
 
