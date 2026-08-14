@@ -2,12 +2,17 @@ import SwiftUI
 
 struct ARSpotterView: View {
     @EnvironmentObject private var appModel: AppModel
+    @AppStorage(AppStorageKey.macroCameraEnabled) private var isMacroCameraEnabled = false
+    @State private var isSettingsPresented = false
 
     var body: some View {
         ZStack {
-            CameraARView(onLookDirectionUpdate: { direction in
-                appModel.updateLookDirection(direction)
-            })
+            CameraARView(
+                isMacroCameraEnabled: isMacroCameraEnabled,
+                onLookDirectionUpdate: { direction in
+                    appModel.updateLookDirection(direction)
+                }
+            )
             .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -22,6 +27,10 @@ struct ARSpotterView: View {
             .padding(.bottom, 24)
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $isSettingsPresented) {
+            SettingsView()
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private var topBar: some View {
@@ -31,7 +40,23 @@ struct ARSpotterView: View {
                 .foregroundStyle(.white)
             Spacer()
             statusBanner
+            settingsButton
+                .padding(.leading, 4)
         }
+    }
+
+    private var settingsButton: some View {
+        Button {
+            isSettingsPresented = true
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(8)
+                .background(Color.black.opacity(0.45))
+                .clipShape(Circle())
+        }
+        .accessibilityLabel("Settings")
     }
 
     @ViewBuilder
