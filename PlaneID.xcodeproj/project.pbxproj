@@ -9,6 +9,7 @@
 		6FF9C968B30A1974C16E441B /* PlaneIDApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7745D9F4D0795BBE9B5F8987 /* PlaneIDApp.swift */; };
 		9E5F756FC45A3627AEFCD040 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5C67625C9A4349E1B49C13 /* AppModel.swift */; };
 		18A73B0DE3F4731071CCB687 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78312FD78AFE1D402B312BB4 /* ContentView.swift */; };
+		E989560826313FBD470EAADE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1991CF5F3DC3D7B6022FA12 /* SettingsView.swift */; };
 		AA9164644E200493D4DEC580 /* Aircraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6EC1AFAAC20E2AD99B56DBA /* Aircraft.swift */; };
 		7463110E187DE31AC5EA98B2 /* OpenSkyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F40786445D1F865D3ECD9B7 /* OpenSkyModels.swift */; };
 		E4407A8B417999863C1C3238 /* Geodesy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99367BC29596B91180D7E27E /* Geodesy.swift */; };
@@ -38,6 +39,7 @@
 		7745D9F4D0795BBE9B5F8987 /* PlaneIDApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaneIDApp.swift; sourceTree = "<group>"; };
 		4A5C67625C9A4349E1B49C13 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		78312FD78AFE1D402B312BB4 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		C1991CF5F3DC3D7B6022FA12 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		E6EC1AFAAC20E2AD99B56DBA /* Aircraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aircraft.swift; sourceTree = "<group>"; };
 		0F40786445D1F865D3ECD9B7 /* OpenSkyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSkyModels.swift; sourceTree = "<group>"; };
 		99367BC29596B91180D7E27E /* Geodesy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Geodesy.swift; sourceTree = "<group>"; };
@@ -120,6 +122,7 @@
 				7745D9F4D0795BBE9B5F8987 /* PlaneIDApp.swift */,
 				4A5C67625C9A4349E1B49C13 /* AppModel.swift */,
 				78312FD78AFE1D402B312BB4 /* ContentView.swift */,
+				C1991CF5F3DC3D7B6022FA12 /* SettingsView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -293,6 +296,7 @@
 				6FF9C968B30A1974C16E441B /* PlaneIDApp.swift in Sources */,
 				9E5F756FC45A3627AEFCD040 /* AppModel.swift in Sources */,
 				18A73B0DE3F4731071CCB687 /* ContentView.swift in Sources */,
+				E989560826313FBD470EAADE /* SettingsView.swift in Sources */,
 				AA9164644E200493D4DEC580 /* Aircraft.swift in Sources */,
 				7463110E187DE31AC5EA98B2 /* OpenSkyModels.swift in Sources */,
 				E4407A8B417999863C1C3238 /* Geodesy.swift in Sources */,

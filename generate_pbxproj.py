@@ -21,6 +21,7 @@ APP_SOURCES = [
     "PlaneID/App/PlaneIDApp.swift",
     "PlaneID/App/AppModel.swift",
     "PlaneID/App/ContentView.swift",
+    "PlaneID/App/SettingsView.swift",
     "PlaneID/Models/Aircraft.swift",
     "PlaneID/Models/OpenSkyModels.swift",
     "PlaneID/Utilities/Geodesy.swift",

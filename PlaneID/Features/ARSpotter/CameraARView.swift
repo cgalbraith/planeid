@@ -1,31 +1,38 @@
 import ARKit
+import AVFoundation
 import RealityKit
 import SwiftUI
 import simd
 
 struct CameraARView: UIViewRepresentable {
+    var isMacroCameraEnabled: Bool
     let onLookDirectionUpdate: (SIMD3<Double>) -> Void
 
     func makeUIView(context: Context) -> ARViewContainer {
         let container = ARViewContainer()
         container.onLookDirectionUpdate = onLookDirectionUpdate
-        container.setup()
+        container.setup(macroCameraEnabled: isMacroCameraEnabled)
         return container
     }
 
-    func updateUIView(_ uiView: ARViewContainer, context: Context) {}
+    func updateUIView(_ uiView: ARViewContainer, context: Context) {
+        uiView.onLookDirectionUpdate = onLookDirectionUpdate
+        uiView.setMacroCameraEnabled(isMacroCameraEnabled)
+    }
 }
 
 final class ARViewContainer: UIView {
     var onLookDirectionUpdate: ((SIMD3<Double>) -> Void)?
     private var arView: ARView?
     private var displayLink: CADisplayLink?
+    private var isMacroCameraEnabled = false
 
     #if targetEnvironment(simulator)
     private let gradientLayer = CAGradientLayer()
     #endif
 
-    func setup() {
+    func setup(macroCameraEnabled: Bool) {
+        isMacroCameraEnabled = macroCameraEnabled
         #if targetEnvironment(simulator)
         setupSimulatorMock()
         startSimulatorLookUpdates()
@@ -35,17 +42,67 @@ final class ARViewContainer: UIView {
         #endif
     }
 
+    func setMacroCameraEnabled(_ enabled: Bool) {
+        guard enabled != isMacroCameraEnabled else { return }
+        isMacroCameraEnabled = enabled
+        #if !targetEnvironment(simulator)
+        applyCameraConfiguration()
+        #endif
+    }
+
     #if !targetEnvironment(simulator)
     private func setupDeviceAR() {
         let arView = ARView(frame: bounds)
         arView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(arView)
         self.arView = arView
+        applyCameraConfiguration()
+    }
+
+    private func applyCameraConfiguration() {
+        guard let arView else { return }
 
         let config = ARWorldTrackingConfiguration()
         config.worldAlignment = .gravityAndHeading
         config.planeDetection = []
+        applyMacroCameraPreference(to: config)
         arView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+    }
+
+    /// Macro switching uses the ultra-wide lens, which focuses on nearby glass
+    /// instead of aircraft seen through a window.
+    private func applyMacroCameraPreference(to config: ARWorldTrackingConfiguration) {
+        if !isMacroCameraEnabled, let wideFormat = Self.preferredWideAngleFormat() {
+            config.videoFormat = wideFormat
+        }
+
+        guard let device = ARWorldTrackingConfiguration.configurableCaptureDeviceForPrimaryCamera,
+              device.isVirtualDevice
+        else { return }
+
+        do {
+            try device.lockForConfiguration()
+            defer { device.unlockForConfiguration() }
+
+            let behavior: AVCaptureDevice.PrimaryConstituentDeviceSwitchingBehavior =
+                isMacroCameraEnabled ? .auto : .locked
+            device.setPrimaryConstituentDeviceSwitchingBehavior(
+                behavior,
+                restrictedSwitchingBehaviorConditions: []
+            )
+        } catch {
+            // Keep the AR session running if the device rejects the switch lock.
+        }
+    }
+
+    private static func preferredWideAngleFormat() -> ARConfiguration.VideoFormat? {
+        let formats = ARWorldTrackingConfiguration.supportedVideoFormats
+        let defaultFormat = ARWorldTrackingConfiguration().videoFormat
+        return formats.first(where: {
+            $0.captureDeviceType == .builtInWideAngleCamera
+                && $0.imageResolution == defaultFormat.imageResolution
+                && $0.framesPerSecond == defaultFormat.framesPerSecond
+        }) ?? formats.first(where: { $0.captureDeviceType == .builtInWideAngleCamera })
     }
 
     private func startDeviceLookUpdates() {
