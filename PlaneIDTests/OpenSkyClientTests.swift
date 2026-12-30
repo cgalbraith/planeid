@@ -38,6 +38,24 @@ final class OpenSkyClientTests: XCTestCase {
         XCTAssertEqual(decoded.states?[0][8].boolValue, false)
     }
 
+    func testOpenSkyValueDecodesJSONBooleans() throws {
+        let values = try JSONDecoder().decode([OpenSkyValue].self, from: Data("[true,false]".utf8))
+        XCTAssertEqual(values[0].boolValue, true)
+        XCTAssertEqual(values[1].boolValue, false)
+    }
+
+    func testParseStatesFiltersGroundedAircraftDecodedFromJSON() throws {
+        let json = """
+        {"time":1,"states":[
+            ["abc123","UAL123","US",0,0,-122.0,37.0,3000,true,200,90,0,0,0,0,0,0],
+            ["a12b34","DAL456","US",0,0,-122.1,37.1,2500,false,180,45,1,0,0,0,0,0]
+        ]}
+        """
+        let decoded = try JSONDecoder().decode(OpenSkyStateResponse.self, from: Data(json.utf8))
+        let aircraft = OpenSkyClient.parseStates(decoded.states ?? [])
+        XCTAssertEqual(aircraft.map(\.icao24), ["a12b34"])
+    }
+
     func testOpenSkyValueNullHandling() {
         let value = OpenSkyValue.null
         XCTAssertNil(value.doubleValue)

@@ -45,7 +45,7 @@ ENU coordinates map to ARKit as **(east, up, -north)**.
 | HexDB | `https://hexdb.io/api/v1/aircraft/{icao24}` | ICAO24 → registration |
 | adsb.lol | `https://api.adsb.lol/v2/callsign/{callsign}` | Callsign → origin/destination |
 
-OpenSky responses use heterogeneous JSON types; `OpenSkyValue` handles numbers, strings, and null. Aircraft with `onGround == true` are filtered out.
+OpenSky responses use heterogeneous JSON types; `OpenSkyValue` handles numbers, strings, Booleans, and null. Aircraft with `onGround == true` are filtered out.
 
 Embedded fallbacks (no network required):
 
