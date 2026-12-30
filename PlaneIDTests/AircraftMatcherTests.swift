@@ -1,4 +1,5 @@
 import XCTest
+import simd
 @testable import PlaneID
 
 final class AircraftMatcherTests: XCTestCase {
@@ -7,7 +8,7 @@ final class AircraftMatcherTests: XCTestCase {
     func testMatchWithinLockThreshold() {
         let observerLat = 37.6213
         let observerLon = -122.3790
-        let look = SIMD3<Double>(0.66, 0.37, -0.66)
+        let look = SIMD3<Double>(0.4284687860, 0.7252836081, -0.5388675044)
 
         let aircraft = Aircraft(
             id: "a12b34",
@@ -42,7 +43,10 @@ final class AircraftMatcherTests: XCTestCase {
     func testHoldThresholdWiderThanLock() {
         let observerLat = 37.6213
         let observerLon = -122.3790
-        let look = SIMD3<Double>(0.66, 0.37, -0.66)
+        let target = SIMD3<Double>(0.4284687860, 0.7252836081, -0.5388675044)
+        let side = simd_normalize(simd_cross(target, SIMD3<Double>(0, 1, 0)))
+        let angle = 6.0 * .pi / 180.0
+        let look = simd_normalize(target * cos(angle) + side * sin(angle))
 
         let aircraft = Aircraft(
             id: "a12b34",
@@ -68,7 +72,7 @@ final class AircraftMatcherTests: XCTestCase {
             aircraft: [aircraft],
             previousLock: nil
         )
-        XCTAssertTrue(first!.isLocked)
+        XCTAssertFalse(first!.isLocked)
 
         let hold = matcher.match(
             lookDirectionARKit: look,
@@ -79,7 +83,7 @@ final class AircraftMatcherTests: XCTestCase {
             previousLock: aircraft
         )
         XCTAssertNotNil(hold)
-        XCTAssertTrue(hold!.angularDistanceDegrees <= AircraftMatcher.holdThresholdDegrees)
+        XCTAssertTrue(hold!.isLocked)
     }
 
     func testDeadReckonMovesPosition() {

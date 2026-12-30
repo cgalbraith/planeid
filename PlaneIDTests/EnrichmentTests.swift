@@ -10,8 +10,10 @@ final class EnrichmentTests: XCTestCase {
 
     func testEmbeddedTailRegistryAllMappings() async {
         let registry = AircraftRegistry.shared
-        XCTAssertEqual(await registry.tailNumber(for: "c0ffee"), "N456DL")
-        XCTAssertEqual(await registry.tailNumber(for: "abc123"), "N789WN")
+        let coffeTail = await registry.tailNumber(for: "c0ffee")
+        XCTAssertEqual(coffeTail, "N456DL")
+        let abcTail = await registry.tailNumber(for: "abc123")
+        XCTAssertEqual(abcTail, "N789WN")
     }
 
     func testEmbeddedRouteEnrichment() async {

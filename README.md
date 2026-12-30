@@ -64,7 +64,13 @@ Embedded fallbacks (no network required):
 
 ## Tests
 
-Run unit tests with ⌘U in Xcode:
+Run unit tests from the command line (or with ⌘U in Xcode):
+
+```sh
+make test
+```
+
+An available iPhone simulator is selected automatically. Override it with `make test SIMULATOR_ID=<udid>`.
 
 - `AircraftMatcherTests` — angular lock/hold, dead-reckoning, ENU→ARKit
 - `OpenSkyClientTests` — heterogeneous JSON parsing, on-ground filter

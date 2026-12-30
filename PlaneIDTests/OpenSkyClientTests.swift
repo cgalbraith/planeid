@@ -7,13 +7,13 @@ final class OpenSkyClientTests: XCTestCase {
             [
                 .string("abc123"), .string("UAL123 "), .string("USA"),
                 .double(0), .double(0), .double(-122.0), .double(37.0),
-                .double(3000), .boolValue(true)!, .double(200), .double(90), .double(0),
+                .double(3000), .boolValue(true), .double(200), .double(90), .double(0),
                 .double(0), .double(0), .double(0), .double(0), .double(0)
             ],
             [
                 .string("a12b34"), .string("DAL456 "), .string("USA"),
                 .double(0), .double(0), .double(-122.1), .double(37.1),
-                .double(2500), .boolValue(false)!, .double(180), .double(45), .double(1),
+                .double(2500), .boolValue(false), .double(180), .double(45), .double(1),
                 .double(0), .double(0), .double(0), .double(0), .double(0)
             ]
         ]
