@@ -43,9 +43,11 @@ final class OpenSkyClient: FlightDataProviding, Sendable {
         return Self.parseStates(decoded.states ?? [])
     }
 
-    static func parseStates(_ states: [[OpenSkyValue]]) -> [Aircraft] {
+    static func parseStates(
+        _ states: [[OpenSkyValue]],
+        now: Date = Date()
+    ) -> [Aircraft] {
         var aircraft: [Aircraft] = []
-        let now = Date()
 
         for state in states {
             guard state.count >= 17 else { continue }
@@ -68,6 +70,13 @@ final class OpenSkyClient: FlightDataProviding, Sendable {
             let heading = state[10].doubleValue
             let verticalRate = state[11].doubleValue
 
+            let observedAt: Date
+            if let lastContact = state[4].doubleValue, lastContact > 0 {
+                observedAt = Date(timeIntervalSince1970: lastContact)
+            } else {
+                observedAt = now
+            }
+
             let item = Aircraft(
                 id: icao24,
                 icao24: icao24,
@@ -81,7 +90,7 @@ final class OpenSkyClient: FlightDataProviding, Sendable {
                 verticalRateMps: verticalRate,
                 origin: nil,
                 destination: nil,
-                lastUpdated: now
+                lastUpdated: observedAt
             )
             aircraft.append(item)
         }

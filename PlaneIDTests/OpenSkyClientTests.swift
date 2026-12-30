@@ -56,6 +56,32 @@ final class OpenSkyClientTests: XCTestCase {
         XCTAssertEqual(aircraft.map(\.icao24), ["a12b34"])
     }
 
+    func testParseStatesUsesLastContactAsObservationTime() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+        let aircraft = OpenSkyClient.parseStates([state(lastContact: .double(1_799_999_990))], now: now)
+
+        XCTAssertEqual(aircraft.first?.lastUpdated, Date(timeIntervalSince1970: 1_799_999_990))
+    }
+
+    func testParseStatesFallsBackToParseTimeWithoutLastContact() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+        for lastContact in [OpenSkyValue.double(0), .null] {
+            let aircraft = OpenSkyClient.parseStates([state(lastContact: lastContact)], now: now)
+            XCTAssertEqual(aircraft.first?.lastUpdated, now)
+        }
+    }
+
+    private func state(lastContact: OpenSkyValue) -> [OpenSkyValue] {
+        [
+            .string("a12b34"), .string("DAL456 "), .string("USA"),
+            .double(0), lastContact, .double(-122.1), .double(37.1),
+            .double(2500), .boolValue(false), .double(180), .double(45), .double(1),
+            .double(0), .double(0), .double(0), .double(0), .double(0)
+        ]
+    }
+
     func testOpenSkyValueNullHandling() {
         let value = OpenSkyValue.null
         XCTAssertNil(value.doubleValue)

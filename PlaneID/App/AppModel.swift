@@ -25,15 +25,22 @@ final class AppModel: ObservableObject {
     private let routeEnricher = RouteEnricher.shared
 
     private var pollTask: Task<Void, Never>?
-    private var lastPollDate: Date?
     private var lastLookDirection: SIMD3<Double> = SIMD3(0, 0, -1)
     private var lockedIcao24: String?
 
-    #if targetEnvironment(simulator)
-    private let flightProvider: FlightDataProviding = MockFlightDataProvider()
-    #else
-    private let flightProvider: FlightDataProviding = OpenSkyClient()
-    #endif
+    private let flightProvider: FlightDataProviding
+
+    init(flightProvider: FlightDataProviding? = nil) {
+        if let flightProvider {
+            self.flightProvider = flightProvider
+        } else {
+            #if targetEnvironment(simulator)
+            self.flightProvider = MockFlightDataProvider()
+            #else
+            self.flightProvider = OpenSkyClient()
+            #endif
+        }
+    }
 
     func start() {
         locationManager.requestAuthorization()
@@ -63,7 +70,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func pollTraffic() async {
+    func pollTraffic() async {
         if locationManager.isDenied {
             status = .locationDenied
             return
@@ -84,8 +91,7 @@ final class AppModel: ObservableObject {
             let withTails = await registry.enrichAll(raw)
             let enriched = await routeEnricher.enrichAll(withTails)
 
-            nearbyAircraft = deadReckonIfNeeded(enriched, location: location)
-            lastPollDate = Date()
+            nearbyAircraft = enriched
 
             if nearbyAircraft.isEmpty {
                 status = .noTraffic
@@ -101,26 +107,20 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func deadReckonIfNeeded(_ aircraft: [Aircraft], location: CLLocation) -> [Aircraft] {
-        guard let lastPoll = lastPollDate else { return aircraft }
-        let elapsed = Date().timeIntervalSince(lastPoll)
-        guard elapsed > 0 else { return aircraft }
-
-        return aircraft.map { plane in
-            matcher.deadReckon(aircraft: plane, elapsedSeconds: elapsed)
-        }
-    }
-
     private func performMatch() {
         guard let location = locationManager.location, !nearbyAircraft.isEmpty else { return }
 
         let previousLock = lockedAircraft
+        let now = Date()
+        let projectedAircraft = nearbyAircraft.map {
+            matcher.deadReckon(aircraft: $0, at: now)
+        }
         let match = matcher.match(
             lookDirectionARKit: lastLookDirection,
             observerLat: location.coordinate.latitude,
             observerLon: location.coordinate.longitude,
             observerAltitudeMeters: location.altitude,
-            aircraft: nearbyAircraft,
+            aircraft: projectedAircraft,
             previousLock: previousLock
         )
 

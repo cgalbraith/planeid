@@ -5,6 +5,7 @@ import simd
 struct AircraftMatcher: Sendable {
     static let lockThresholdDegrees: Double = 5.0
     static let holdThresholdDegrees: Double = 8.0
+    static let maxDeadReckoningSeconds: TimeInterval = 30.0
 
     /// Find the best angular match for a world-space look direction.
     func match(
@@ -96,5 +97,24 @@ struct AircraftMatcher: Sendable {
 
         updated.lastUpdated = Date()
         return updated
+    }
+
+    /// Project an aircraft from its observation time to `date`, capped at `maxDeadReckoningSeconds`.
+    func deadReckon(aircraft: Aircraft, at date: Date) -> Aircraft {
+        let age = date.timeIntervalSince(aircraft.lastUpdated)
+        let elapsed = min(max(age, 0), Self.maxDeadReckoningSeconds)
+        let projected = deadReckon(aircraft: aircraft, elapsedSeconds: elapsed)
+
+        // The legacy method stamps movement with Date(). Replace that wall-clock
+        // value with the caller's reference time; leave unprojectable aircraft's
+        // observation timestamps untouched.
+        guard elapsed > 0,
+              aircraft.velocityMps != nil,
+              aircraft.headingDegrees != nil else {
+            return aircraft
+        }
+        var result = projected
+        result.lastUpdated = date
+        return result
     }
 }
