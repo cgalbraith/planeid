@@ -45,7 +45,7 @@ ENU coordinates map to ARKit as **(east, up, -north)**.
 | HexDB | `https://hexdb.io/api/v1/aircraft/{icao24}` | ICAO24 → registration |
 | adsb.lol | `https://api.adsb.lol/v2/callsign/{callsign}` | Callsign → origin/destination |
 
-OpenSky responses use heterogeneous JSON types; `OpenSkyValue` handles numbers, strings, and null. Aircraft with `onGround == true` are filtered out.
+OpenSky responses use heterogeneous JSON types; `OpenSkyValue` handles numbers, strings, Booleans, and null. Aircraft with `onGround == true` are filtered out.
 
 Embedded fallbacks (no network required):
 
@@ -64,7 +64,13 @@ Embedded fallbacks (no network required):
 
 ## Tests
 
-Run unit tests with ⌘U in Xcode:
+Run unit tests from the command line (or with ⌘U in Xcode):
+
+```sh
+make test
+```
+
+An available iPhone simulator is selected automatically. Override it with `make test SIMULATOR_ID=<udid>`.
 
 - `AircraftMatcherTests` — angular lock/hold, dead-reckoning, ENU→ARKit
 - `OpenSkyClientTests` — heterogeneous JSON parsing, on-ground filter

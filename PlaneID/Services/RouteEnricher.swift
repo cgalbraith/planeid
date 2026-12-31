@@ -1,5 +1,11 @@
 import Foundation
 
+protocol RouteEnriching: Sendable {
+    func enrich(_ aircraft: Aircraft) async -> Aircraft
+}
+
+extension RouteEnricher: RouteEnriching {}
+
 /// Enriches aircraft with origin/destination route data from adsb.lol and embedded fallbacks.
 actor RouteEnricher {
     static let shared = RouteEnricher()
@@ -11,6 +17,15 @@ actor RouteEnricher {
     ]
 
     private var cache: [String: (origin: String, destination: String)] = [:]
+
+    private let session: URLSession
+    private let missTTL: TimeInterval
+    private var retryAfter: [String: Date] = [:]
+
+    init(session: URLSession = .shared, missTTL: TimeInterval = 300) {
+        self.session = session
+        self.missTTL = missTTL
+    }
 
     func enrich(_ aircraft: Aircraft) async -> Aircraft {
         guard let callsign = aircraft.callsign?.trimmingCharacters(in: .whitespaces).uppercased(),
@@ -33,30 +48,24 @@ actor RouteEnricher {
             return copy
         }
 
+        if let until = retryAfter[callsign] {
+            if until > Date() { return aircraft }
+            retryAfter[callsign] = nil
+        }
+
         if let route = await fetchRoute(callsign: callsign) {
             cache[callsign] = route
+            retryAfter[callsign] = nil
             var copy = aircraft
             copy.origin = route.origin
             copy.destination = route.destination
             return copy
         }
 
-        return aircraft
-    }
-
-    func enrichAll(_ aircraft: [Aircraft]) async -> [Aircraft] {
-        await withTaskGroup(of: Aircraft.self) { group in
-            for plane in aircraft {
-                group.addTask {
-                    await self.enrich(plane)
-                }
-            }
-            var results: [Aircraft] = []
-            for await item in group {
-                results.append(item)
-            }
-            return results
+        if !Task.isCancelled {
+            retryAfter[callsign] = Date().addingTimeInterval(missTTL)
         }
+        return aircraft
     }
 
     private func fetchRoute(callsign: String) async -> (origin: String, destination: String)? {
@@ -65,7 +74,7 @@ actor RouteEnricher {
         }
 
         do {
-            let (data, response) = try await URLSession.shared.data(from: url)
+            let (data, response) = try await session.data(from: url)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
                 return nil
             }

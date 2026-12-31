@@ -425,6 +425,8 @@ def app_build_settings(debug: bool) -> str:
     s.append("				CURRENT_PROJECT_VERSION = 1;")
     s.append("				DEVELOPMENT_TEAM = \"\";")
     s.append("				ENABLE_PREVIEWS = YES;")
+    if debug:
+        s.append("				ENABLE_TESTABILITY = YES;")
     s.append("				GENERATE_INFOPLIST_FILE = NO;")
     s.append(f"				INFOPLIST_FILE = PlaneID/Info.plist;")
     s.append("				IPHONEOS_DEPLOYMENT_TARGET = 16.0;")
